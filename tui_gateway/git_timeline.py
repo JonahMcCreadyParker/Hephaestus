@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor
+from itertools import pairwise
 
 from hermes_cli._subprocess_compat import bounded_git_probe
 
@@ -29,6 +30,53 @@ def repositories(paths: list[str]) -> list[str]:
     candidates = list(dict.fromkeys(path for path in paths if path.strip()))[:150]
     with ThreadPoolExecutor(max_workers=8) as executor:
         return [path for path, root in zip(candidates, executor.map(_repo, candidates)) if root]
+
+
+def _branch_activity(path: str, main_ref: str | None, refs: list[dict], commits: list[dict]) -> list[dict]:
+    """Recover local branch creation and ref moves that leave no merge commit."""
+    if not main_ref or not main_ref.startswith("refs/heads/"):
+        return []
+
+    def reflog(ref):
+        return [tuple(row.partition("\t")[::2]) for row in
+                _git(path, "reflog", "show", "-n", "250", "--format=%H%x09%gs", ref).splitlines()]
+
+    parents = {commit["hash"]: commit["parents"] for commit in commits}
+    created = []
+    authors: dict[str, set[str]] = {}
+    local_refs = [r["name"] for r in refs if r["name"].startswith("refs/heads/") and r["name"] != main_ref]
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        for ref, rows in zip(local_refs[:64], executor.map(reflog, local_refs[:64])):
+            branch = ref.removeprefix("refs/heads/")
+            for sha, action in rows:
+                if sha not in parents:
+                    continue
+                if action.startswith("branch: Created from "):
+                    created.append({"branch": branch, "base": sha, "tip": sha, "kind": "created"})
+                elif action.startswith("commit:"):
+                    authors.setdefault(sha, set()).add(branch)
+
+    main_rows = reflog(main_ref)
+    for (tip, action), (base, _) in pairwise(main_rows):
+        match = re.fullmatch(r"merge (.+): Fast-forward", action)
+        if match:
+            branch = match[1].removeprefix("refs/heads/").removeprefix("origin/")
+            kind = "fast-forward"
+        elif not action and len(authors.get(tip, ())) == 1:
+            branch = next(iter(authors[tip]))
+            kind = "ref-update"
+        else:
+            continue
+        if base == tip or base not in parents or tip not in parents:
+            continue
+
+        cursor = tip
+        while cursor != base and parents.get(cursor):
+            cursor = parents[cursor][0]
+        if cursor == base:
+            created.append({"branch": branch, "base": base, "tip": tip, "kind": kind})
+
+    return created
 
 
 def history(path: str, limit: int) -> dict:
@@ -64,4 +112,6 @@ def history(path: str, limit: int) -> dict:
          "subject": subject[:512], "message": body[:2048]}
         for sha, parents, author, date, subject, body in zip(*(fields[index::6] for index in range(6)))
     ]
-    return {"commits": commits[:limit], "refs": refs, "main_ref": main_ref, "truncated": len(commits) > limit}
+    visible = commits[:limit]
+    return {"commits": visible, "refs": refs, "main_ref": main_ref, "truncated": len(commits) > limit,
+            "branch_activity": _branch_activity(path, main_ref, refs, visible)}

@@ -12,6 +12,30 @@ export interface GitHistory {
   refs: { name: string; hash: string }[]
   main_ref: string | null
   truncated: boolean
+  branch_activity?: { branch: string; base: string; tip: string; kind: 'created' | 'fast-forward' | 'ref-update' }[]
+}
+
+export function layoutBranchActivity(history: GitHistory, nodes: ReturnType<typeof layoutGitHistory>) {
+  const columns = new Map(nodes.map((node, index) => [node.commit.hash, index]))
+  const occupiedUntil: number[] = []
+
+  const activity = (history.branch_activity ?? []).flatMap(event => {
+    const start = columns.get(event.base)
+    const end = columns.get(event.tip)
+
+    return start === undefined || end === undefined || start > end ? [] : [{ ...event, start, end }]
+  })
+
+  return activity
+    .sort((left, right) => left.start - right.start)
+    .map(event => {
+      const free = occupiedUntil.findIndex(column => column < event.start)
+      const lane = free < 0 ? occupiedUntil.length : free
+
+      occupiedUntil[lane] = Math.max(event.start + 2, event.end)
+
+      return { ...event, lane: lane + 1 }
+    })
 }
 
 export function shortRef(ref: string): string {

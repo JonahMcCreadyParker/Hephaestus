@@ -23,7 +23,7 @@ Updated 25 November 2026. Continue from `main`. This custom Hermes Agent checkou
 ## Git Timeline verification
 
 - Open **Git Timeline**, choose a repository, and hover or focus commits to inspect metadata. **Show latest fork or merge** jumps to the newest visible main-lane junction.
-- The graph uses commit parent links. A Fork badge identifies a main-lane commit with an off-main child. A Merge badge identifies where an off-main parent rejoins it. A ref name alone records no branch creation event. Fast-forward and squash merges have no separate join edge to draw.
+- Solid edges show commit parent links. Dashed lanes use local reflog evidence to show branch creation and fast-forward integration. Unnamed main ref moves that match a unique branch's recorded commit are labeled Tip adopted. Local reflogs can expire and are absent from fresh clones. Squash merges still require separate PR metadata for reliable attribution.
 - The initial window shows up to 250 commits with expansion to 1,000. History follows local branches and includes the primary ref. Remote-tracking labels can appear on visible commits. Forks outside the loaded range need a wider history window.
 - Use `pnpm --dir apps/desktop exec vitest run src/app/git-timeline` and the Python suites `tests/tui_gateway/test_git_timeline.py` and `tests/tui_gateway/test_projects_rpc.py`. Compare a repo with real joins against a linear WSL checkout.
 

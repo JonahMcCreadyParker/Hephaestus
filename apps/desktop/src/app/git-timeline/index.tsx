@@ -9,7 +9,14 @@ import { $activeConnectionId } from '@/store/connections'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $projectTree, refreshProjectTree, requestProjectGit } from '@/store/projects'
 
-import { type GitCommit, type GitHistory, layoutGitHistory, mainLaneJunctions, shortRef } from './graph'
+import {
+  type GitCommit,
+  type GitHistory,
+  layoutBranchActivity,
+  layoutGitHistory,
+  mainLaneJunctions,
+  shortRef
+} from './graph'
 
 const COLUMN = 68
 const LANE_HEIGHT = 60
@@ -40,7 +47,9 @@ function CommitGraph({ history }: { history: GitHistory }) {
   const graph = useMemo(() => layoutGitHistory(history), [history])
   const { forks, merges } = useMemo(() => mainLaneJunctions(graph), [graph])
   const scroll = useRef<HTMLDivElement>(null)
-  const radius = Math.max(1, ...graph.map(node => Math.abs(node.lane)))
+  const graphRadius = Math.max(0, ...graph.map(node => Math.abs(node.lane)))
+  const activity = useMemo(() => layoutBranchActivity(history, graph), [history, graph])
+  const radius = Math.max(1, graphRadius, ...activity.map(event => graphRadius + Math.ceil(event.lane / 2)))
   const center = (radius + 1) * LANE_HEIGHT
   const width = LEFT + graph.length * COLUMN + 80
 
@@ -51,7 +60,17 @@ function CommitGraph({ history }: { history: GitHistory }) {
   }))
 
   const byHash = new Map(points.map(point => [point.commit.hash, point]))
-  const latestJunction = points.findLast(point => merges.has(point.commit.hash) || forks.has(point.commit.hash))
+  const eventTips = new Set(activity.map(event => event.tip))
+
+  const latestJunction = points.findLast(
+    point => merges.has(point.commit.hash) || forks.has(point.commit.hash) || eventTips.has(point.commit.hash)
+  )
+
+  const activityPoints = activity.map(event => {
+    const lane = (graphRadius + Math.ceil(event.lane / 2)) * (event.lane % 2 === 0 ? 1 : -1)
+
+    return { ...event, lane, y: center + lane * LANE_HEIGHT, first: points[event.start], last: points[event.end] }
+  })
 
   useLayoutEffect(() => {
     if (scroll.current) {
@@ -111,7 +130,44 @@ function CommitGraph({ history }: { history: GitHistory }) {
                 )
               })
             )}
+            {activityPoints.map(({ branch, kind, first, last, lane, y }) => (
+              <path
+                d={
+                  kind === 'created'
+                    ? `M ${first.x} ${first.y} Q ${first.x + 20} ${first.y} ${first.x + 24} ${y}`
+                    : `M ${first.x} ${first.y} C ${first.x + 12} ${first.y}, ${first.x + 12} ${y}, ${first.x + 24} ${y} H ${last.x - 24} C ${last.x - 12} ${y}, ${last.x - 12} ${last.y}, ${last.x} ${last.y}`
+                }
+                fill="none"
+                key={`${branch}:${first.commit.hash}:${last.commit.hash}:${kind}`}
+                stroke={laneColor(lane)}
+                strokeDasharray="6 4"
+                strokeWidth={2.5}
+              />
+            ))}
           </svg>
+          {activityPoints.map(({ branch, kind, first, last, lane, y }) => {
+            const label = kind === 'created' ? 'Created' : kind === 'fast-forward' ? 'Fast-forward' : 'Tip adopted'
+
+            return (
+              <div
+                className="absolute -translate-y-full"
+                key={`${branch}:${first.commit.hash}:${last.commit.hash}:${kind}`}
+                style={{ left: first.x + 24, top: y }}
+              >
+                <Tip
+                  label={`${branch} · ${label} · ${first.commit.hash.slice(0, 8)}${kind === 'created' ? '' : ` → ${last.commit.hash.slice(0, 8)}`}`}
+                >
+                  <button
+                    className="whitespace-nowrap rounded border border-border bg-background px-1.5 py-0.5 text-xs"
+                    style={{ color: laneColor(lane) }}
+                    type="button"
+                  >
+                    {branch} · {label}
+                  </button>
+                </Tip>
+              </div>
+            )
+          })}
           <div
             className="absolute left-3 max-w-20 -translate-y-full truncate pb-1 text-xs font-medium text-muted-foreground"
             style={{ top: center }}
@@ -256,6 +312,7 @@ function GitTimelinePage() {
           <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
             <span>
               Oldest → Newest · ◇ Merge commit
+              {history.data.branch_activity?.length ? ' · Dashed: local branch activity' : ''}
               {history.data.main_ref && ` · Center lane: ${shortRef(history.data.main_ref)}`}
             </span>
             <span>

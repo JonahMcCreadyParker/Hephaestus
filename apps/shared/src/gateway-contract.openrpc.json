@@ -19525,6 +19525,40 @@
         "title": "GatewayReadyPayload",
         "type": "object"
       },
+      "GitBranchActivity": {
+        "additionalProperties": false,
+        "properties": {
+          "branch": {
+            "title": "Branch",
+            "type": "string"
+          },
+          "base": {
+            "title": "Base",
+            "type": "string"
+          },
+          "tip": {
+            "title": "Tip",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "created",
+              "fast-forward",
+              "ref-update"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "branch",
+          "base",
+          "tip",
+          "kind"
+        ],
+        "title": "GitBranchActivity",
+        "type": "object"
+      },
       "GitCommit": {
         "additionalProperties": false,
         "properties": {
@@ -19632,6 +19666,13 @@
           "truncated": {
             "title": "Truncated",
             "type": "boolean"
+          },
+          "branch_activity": {
+            "items": {
+              "$ref": "#/components/schemas/GitBranchActivity"
+            },
+            "title": "Branch Activity",
+            "type": "array"
           }
         },
         "required": [

@@ -57,11 +57,19 @@ class GitRef(Result):
     hash: str
 
 
+class GitBranchActivity(Result):
+    branch: str
+    base: str
+    tip: str
+    kind: Literal["created", "fast-forward", "ref-update"]
+
+
 class GitHistoryResult(Result):
     commits: list[GitCommit]
     refs: list[GitRef]
     main_ref: str | None = None
     truncated: bool
+    branch_activity: list[GitBranchActivity] = Field(default_factory=list)
 
 
 method("projects.git_repositories", params=GitRepositoriesParams, result=GitRepositoriesResult,

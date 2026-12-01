@@ -32,3 +32,13 @@ def test_reads_local_merge_history_and_preserves_commit_metadata(tmp_path):
     assert next(row for row in result["commits"] if row["hash"] == topic)["message"].strip() == "A multi-line body\nwith details."
     assert {ref["name"] for ref in result["refs"]} == {"refs/heads/main", "refs/heads/topic"}
     assert history(str(repo), 2)["truncated"] is True
+
+    base = git("rev-parse", "HEAD")
+    git("switch", "-c", "follow-up")
+    git("commit", "--allow-empty", "-m", "Follow-up commit")
+    tip = git("rev-parse", "HEAD")
+    git("switch", "main")
+    git("merge", "--ff-only", "follow-up")
+    activity = history(str(repo), 10)["branch_activity"]
+    assert {"branch": "follow-up", "base": base, "tip": base, "kind": "created"} in activity
+    assert {"branch": "follow-up", "base": base, "tip": tip, "kind": "fast-forward"} in activity

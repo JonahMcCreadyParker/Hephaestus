@@ -2571,6 +2571,7 @@ export interface GitHistoryResult {
   refs: GitRef[]
   main_ref?: string | null
   truncated: boolean
+  branch_activity?: GitBranchActivity[]
 }
 export interface GitCommit {
   hash: string
@@ -2583,6 +2584,12 @@ export interface GitCommit {
 export interface GitRef {
   name: string
   hash: string
+}
+export interface GitBranchActivity {
+  branch: string
+  base: string
+  tip: string
+  kind: 'created' | 'fast-forward' | 'ref-update'
 }
 /** ``methods_projects._projects_payload``: every project (archived included) + the active id. */
 export interface ProjectsPayload {
