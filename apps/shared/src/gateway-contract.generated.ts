@@ -1080,6 +1080,25 @@ export interface VerificationEvidenceRow {
   output_summary?: string | null
   [key: string]: unknown
 }
+export interface LocalModelsResult {
+  models: LocalModelStatus[]
+}
+export interface LocalModelStatus {
+  provider: string
+  model: string
+  endpoint: string
+  status: 'ready' | 'unloaded' | 'loading' | 'unloading'
+  can_unload: boolean
+  reachable: boolean
+  error: string | null
+  checked_at: string
+}
+export interface LocalModelsToggleParams {
+  profile?: string | null
+  provider: string
+  model: string
+  enabled: boolean
+}
 export interface ConnectionOperationParams {
   profile?: string | null
   owner: SessionOwner | AccountOwner
@@ -6632,6 +6651,10 @@ export interface RpcMethods {
   'learning.frames': { params: LearningFramesParams; result: LearningFramesResult }
   /** Stateless one-shot LLM completion (titles, ideas) on the session's or the task backend. */
   'llm.oneshot': { params: LlmOneshotParams; result: LlmOneshotResult }
+  /** Check local inference runtimes */
+  'local_models.status': { params: ProfileParams; result: LocalModelsResult }
+  /** Start a local model load or unload */
+  'local_models.toggle': { params: LocalModelsToggleParams; result: LocalModelStatus }
   /** Facts about the machine running this backend and its OS account, for the desktop first run. */
   'machine.facts': { params: Params; result: MachineFactsResult }
   /** Curated MCP presets with per-profile installed/enabled state and the env keys each needs. */
@@ -7069,6 +7092,8 @@ export const RPC_METHODS = [
   'learning.edit',
   'learning.frames',
   'llm.oneshot',
+  'local_models.status',
+  'local_models.toggle',
   'machine.facts',
   'mcp.catalog',
   'mcp.servers.add',

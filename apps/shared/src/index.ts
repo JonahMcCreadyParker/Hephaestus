@@ -214,3 +214,4 @@ export {
   type ResolveGatewayWsUrlDeps,
   type WebSocketAuthParam
 } from './websocket-url'
+export type { LocalModelStatus, LocalModelsResult } from './gateway-contract.generated'

@@ -237,7 +237,9 @@ def build_model_options_payload(
     if not refresh:
         _prewarm_pricing_async(payload["providers"], current_provider=ctx.current_provider,
                                current_base_url=ctx.current_base_url)
-    return payload
+    from tui_gateway.local_models import filter_options
+
+    return filter_options(payload)
 
 
 def _apply_limits(rows: list[dict]) -> None:

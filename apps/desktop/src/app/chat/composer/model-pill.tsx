@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
 import { useTourMarker } from '@/app/chat/tour-marker'
+import { managedLocalProvider, useLocalModels, useToggleLocalModel } from '@/app/local-models'
 import { ModelMenuCloseContext } from '@/app/shell/model-menu-panel'
 import { isElementInHiddenPane } from '@/components/pane-shell/pane-visibility'
 import { Button } from '@/components/ui/button'
@@ -44,6 +45,32 @@ const PILL = cn(
  * Display follows THIS surface's SessionView (primary or tile) — never the
  * primary-only globals — so side-by-side panes each show their own model.
  */
+function LocalModelRecovery({ provider, model }: { provider: string; model: string }) {
+  const statuses = useLocalModels()
+  const action = useToggleLocalModel()
+  const entry = statuses.data?.models.find(item => item.provider === provider && item.model === model)
+
+  if (!entry || entry.status === 'ready') {
+    return null
+  }
+
+  const error = action.error?.message ?? entry.error
+
+  return (
+    <Tip label={error || 'Reload the selected local model, or choose another model from the picker.'} side="top">
+      <Button
+        disabled={entry.status !== 'unloaded' || action.isPending}
+        onClick={() => action.mutate({ provider, model, enabled: true })}
+        size="sm"
+        type="button"
+        variant="outline"
+      >
+        {action.isPending || entry.status === 'loading' ? 'Loading…' : entry.status === 'unloading' ? 'Unloading…' : 'Reload model'}
+      </Button>
+    </Tip>
+  )
+}
+
 export function ModelPill({
   compact = false,
   disabled,
@@ -184,8 +211,15 @@ export function ModelPill({
 
   const title = pinnedOverride ? `${baseTitle} — ${copy.modelPinned}` : baseTitle
 
+  const managedProvider = managedLocalProvider(currentProvider)
+
+  const recovery = managedProvider &&
+    <LocalModelRecovery model={currentModel} provider={managedProvider} />
+
   if (!model.modelMenuContent) {
     return (
+      <>
+      {recovery}
       <Tip label={pinnedOverride ? `${copy.openModelPicker} — ${copy.modelPinned}` : copy.openModelPicker} side="top">
         <Button
           aria-label={copy.openModelPicker}
@@ -199,6 +233,7 @@ export function ModelPill({
           {label}
         </Button>
       </Tip>
+      </>
     )
   }
 
@@ -214,6 +249,8 @@ export function ModelPill({
   }
 
   return (
+    <>
+    {recovery}
     <DropdownMenu onOpenChange={setMenuOpen} open={open}>
       <Tip label={title} side="top">
         <DropdownMenuTrigger asChild>
@@ -250,5 +287,6 @@ export function ModelPill({
         </ModelMenuCloseContext.Provider>
       </DropdownMenuContent>
     </DropdownMenu>
+    </>
   )
 }

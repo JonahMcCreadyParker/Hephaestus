@@ -854,3 +854,28 @@ class VerificationStatusResult(Result):
 
 method("verification.status", params=VerificationStatusParams, result=VerificationStatusResult,
        doc="Best known verification evidence for a cwd/session; read-only, never runs checks.")
+class LocalModelsToggleParams(ProfileParams):
+    provider: str
+    model: str
+    enabled: bool
+
+
+class LocalModelStatus(Result):
+    provider: str
+    model: str
+    endpoint: str
+    status: Literal["ready", "unloaded", "loading", "unloading"]
+    can_unload: bool
+    reachable: bool
+    error: str | None
+    checked_at: str
+
+
+class LocalModelsResult(Result):
+    models: list[LocalModelStatus]
+
+
+method("local_models.status", params=ProfileParams, result=LocalModelsResult,
+       doc="Check local inference runtimes")
+method("local_models.toggle", params=LocalModelsToggleParams, result=LocalModelStatus,
+       doc="Start a local model load or unload")

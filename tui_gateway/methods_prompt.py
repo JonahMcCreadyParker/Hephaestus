@@ -877,6 +877,11 @@ def _(rid, params: dict) -> dict:
     session, err = _sess_nowait(params, rid)
     if err:
         return err
+    from tui_gateway.local_models import unavailable_selection
+    with _session_profile_runtime_scope(session):
+        ctx = _model_picker_context(session.get("agent"))
+        if unavailable_selection(ctx.current_provider, ctx.current_model):
+            return _err(rid, 4090, "Reload the selected model in Local Models or choose another model.")
     from tools.bot_relay import DeliveryAuthor
 
     # Only the relay handler can build a DeliveryAuthor. A dict here is a client claiming a sender.

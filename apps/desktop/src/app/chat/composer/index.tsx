@@ -5,6 +5,7 @@ import { type ClipboardEvent, type FormEvent, type KeyboardEvent, useCallback, u
 import { useTourMarker } from '@/app/chat/tour-marker'
 import type { GatewayRequester } from '@/app/contrib/types'
 import { useHudComposerDrag } from '@/app/hud/composer-drag'
+import { localModelAvailable, managedLocalProvider } from '@/app/local-models'
 import { useBusyInputMode } from '@/app/session/hooks/use-busy-input-mode'
 import { composerFloatingStrip, composerInputBacking, composerSurfaceRing } from '@/components/chat/composer-dock'
 import { useSetupChatView } from '@/components/onboarding/first-run/assembly'
@@ -12,6 +13,7 @@ import { OnboardingSkip } from '@/components/onboarding/skip-setup'
 import { Slot as ContribSlot } from '@/contrib/react/slot'
 import { useI18n } from '@/i18n'
 import { chatMessageText } from '@/lib/chat-messages'
+import { isSlashCommandText } from '@/lib/chat-runtime'
 import { sanitizeComposerInput } from '@/lib/composer-input-sanitize'
 import { DATA_IMAGE_URL_RE } from '@/lib/embedded-images'
 import { triggerHaptic } from '@/lib/haptics'
@@ -25,6 +27,7 @@ import { POPOUT_WIDTH_REM } from '@/store/composer-popout'
 import { parkQueuedPrompts } from '@/store/composer-queue'
 import { $hudMode } from '@/store/hud'
 import { $showsAdvancedChrome } from '@/store/interface-mode'
+import { notify } from '@/store/notifications'
 import { $chatOnboardingSolo } from '@/store/onboarding-intro'
 import { useReplyPaused } from '@/store/paused-replies'
 import { sessionBlockingPrompt } from '@/store/prompts'
@@ -469,7 +472,15 @@ export function ChatBar({
     onCancel: haltRun,
     onSteer,
     onSteerHidden,
-    onSubmit,
+    onSubmit: managedLocalProvider(state.model.provider) ? async (text, options) => {
+      if (!isSlashCommandText(text) && !await localModelAvailable(state.model.provider, state.model.model).catch(() => false)) {
+        notify({ kind: 'error', title: 'Local model unavailable', message: 'Reload the selected model or choose another model.' })
+
+        return false
+      }
+
+      return onSubmit(text, options)
+    } : onSubmit,
     queueCurrentDraft,
     queueEdit,
     queuedPrompts,

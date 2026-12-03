@@ -1807,6 +1807,42 @@
       }
     },
     {
+      "name": "local_models.status",
+      "summary": "Check local inference runtimes",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/ProfileParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/LocalModelsResult"
+        }
+      }
+    },
+    {
+      "name": "local_models.toggle",
+      "summary": "Start a local model load or unload",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/LocalModelsToggleParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/LocalModelStatus"
+        }
+      }
+    },
+    {
       "name": "machine.facts",
       "summary": "Facts about the machine running this backend and its OS account, for the desktop first run.",
       "params": [
@@ -23512,6 +23548,121 @@
           "text"
         ],
         "title": "LlmOneshotResult",
+        "type": "object"
+      },
+      "LocalModelStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "endpoint": {
+            "title": "Endpoint",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "unloaded",
+              "loading",
+              "unloading"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "can_unload": {
+            "title": "Can Unload",
+            "type": "boolean"
+          },
+          "reachable": {
+            "title": "Reachable",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "checked_at": {
+            "title": "Checked At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "endpoint",
+          "status",
+          "can_unload",
+          "reachable",
+          "error",
+          "checked_at"
+        ],
+        "title": "LocalModelStatus",
+        "type": "object"
+      },
+      "LocalModelsResult": {
+        "additionalProperties": false,
+        "properties": {
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/LocalModelStatus"
+            },
+            "title": "Models",
+            "type": "array"
+          }
+        },
+        "required": [
+          "models"
+        ],
+        "title": "LocalModelsResult",
+        "type": "object"
+      },
+      "LocalModelsToggleParams": {
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Profile"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "enabled"
+        ],
+        "title": "LocalModelsToggleParams",
         "type": "object"
       },
       "LocaleSurface": {

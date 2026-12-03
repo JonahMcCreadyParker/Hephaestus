@@ -332,6 +332,24 @@ def _(rid, params: dict) -> dict:
         include_unconfigured=bool(params.get("include_unconfigured")), refresh=bool(params.get("refresh"))))
 
 
+@method("local_models.status")
+@_profile_scoped
+@_catch(5033)
+def _(rid, params: dict) -> dict:
+    from tui_gateway.local_models import statuses
+    return _ok(rid, {"models": statuses()})
+
+
+@method("local_models.toggle")
+@_profile_scoped
+@_catch(5033)
+def _(rid, params: dict) -> dict:
+    from tui_gateway.local_models import toggle
+    if not params["enabled"] and any(s.get("running") for s in tuple(_sessions.values())):
+        return _err(rid, 5033, "A Hermes turn is running. Wait for it to finish before unloading.")
+    return _ok(rid, toggle(params["provider"], params["model"], params["enabled"]))
+
+
 @method("model.save_key")
 @_profile_scoped
 @_catch(5034)
