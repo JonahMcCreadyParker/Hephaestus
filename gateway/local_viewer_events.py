@@ -124,6 +124,8 @@ def _publish_subagent(turn, event_type, payload) -> None:
     if stream is not None and _is_active_session_subagent(turn, payload, event_type):
         # A background delegate_task outlives the spawning turn's running claim; publish without borrowing a later turn's execution identity.
         stream.publish(session_id, payload, event_type=event_type, execution={})
+        from gateway.workflow_observation import observe_execution
+        observe_execution(authority.profile_id, session_id, generation, event_type, payload)
 
 
 def publish_progress(turn, event_type, name, preview, kwargs) -> None:

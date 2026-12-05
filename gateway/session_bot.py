@@ -657,6 +657,8 @@ async def _record_reply(authority, home, key, future):
         record.update(_delivery_result(authority, record))
         await write_receipt(home, record)
         remember_receipt(authority, home, record)
+    from gateway.workflow_observation import observe_delivery
+    observe_delivery(home, record)
 
 
 async def refresh_receipt(authority, home, key):
@@ -1008,4 +1010,6 @@ async def _publish_result(authority, home, record):
     record.update(result)
     await write_receipt(home, record)
     remember_receipt(authority, home, record)
+    from gateway.workflow_observation import observe_delivery
+    observe_delivery(home, record)
     return result

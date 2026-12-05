@@ -30,6 +30,7 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router'
 
 import App from './app'
+import { registerAgentWorkflow } from './app/agent-workflow'
 import { registerInstalledCapabilities } from './app/capabilities/installed'
 import { registerGitTimeline } from './app/git-timeline'
 import { registerLocalModels } from './app/local-models'
@@ -48,6 +49,7 @@ import { installBrowserTabTitle } from './store/browser-tab-title'
 import { ThemeProvider } from './themes/context'
 
 registerPromptTemplates()
+registerAgentWorkflow()
 registerGitTimeline()
 registerLocalModels()
 registerInstalledCapabilities()

@@ -4847,6 +4847,24 @@
           "$ref": "#/components/schemas/WakeStopResult"
         }
       }
+    },
+    {
+      "name": "workflow.observation",
+      "summary": "Read or enable the local Agent Workflow metadata journal.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/WorkflowObservationParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/WorkflowObservationResult"
+        }
+      }
     }
   ],
   "components": {
@@ -50945,6 +50963,193 @@
           "secret"
         ],
         "title": "WorkerScopeParams",
+        "type": "object"
+      },
+      "WorkflowBot": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description"
+        ],
+        "title": "WorkflowBot",
+        "type": "object"
+      },
+      "WorkflowEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "at": {
+            "title": "At",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "session": {
+            "title": "Session",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seq",
+          "at",
+          "kind",
+          "source",
+          "target",
+          "session",
+          "label",
+          "status"
+        ],
+        "title": "WorkflowEvent",
+        "type": "object"
+      },
+      "WorkflowObservationParams": {
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Profile"
+          },
+          "recording": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Recording"
+          },
+          "after": {
+            "default": 0,
+            "minimum": 0,
+            "title": "After",
+            "type": "integer"
+          }
+        },
+        "title": "WorkflowObservationParams",
+        "type": "object"
+      },
+      "WorkflowObservationResult": {
+        "additionalProperties": false,
+        "properties": {
+          "recording": {
+            "title": "Recording",
+            "type": "boolean"
+          },
+          "bots": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowBot"
+            },
+            "title": "Bots",
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowReview"
+            },
+            "title": "Reviews",
+            "type": "array"
+          }
+        },
+        "required": [
+          "recording",
+          "bots",
+          "events",
+          "reviews"
+        ],
+        "title": "WorkflowObservationResult",
+        "type": "object"
+      },
+      "WorkflowReview": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "task": {
+            "title": "Task",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "string"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "task",
+          "title",
+          "reviewer",
+          "outcome",
+          "summary"
+        ],
+        "title": "WorkflowReview",
         "type": "object"
       },
       "_SessionScoped": {

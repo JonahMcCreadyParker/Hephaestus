@@ -1,0 +1,82 @@
+.workflow-canvas {
+  background-color: var(--background);
+  background-image: radial-gradient(circle, color-mix(in srgb, currentColor 13%, transparent) 1px, transparent 1px);
+  background-size: 23px 23px;
+}
+
+.workflow-column {
+  border-bottom: 1px solid var(--dt-border);
+  padding-bottom: 8px;
+}
+
+.workflow-card {
+  position: absolute;
+  height: 66px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 12px;
+  border: 1px solid var(--dt-border);
+  border-radius: 8px;
+  background: var(--dt-card);
+  box-shadow: 3px 5px 0 color-mix(in srgb, currentColor 12%, var(--background));
+}
+
+.workflow-card[data-kind="lead"] {
+  border-color: var(--dt-primary);
+}
+
+.workflow-card[data-kind="worker"] {
+  border-style: dashed;
+}
+
+.workflow-card:hover,
+.workflow-card[aria-pressed="true"],
+.workflow-card:focus-visible {
+  outline: 2px solid var(--dt-primary);
+  outline-offset: 2px;
+}
+
+.workflow-line {
+  fill: none;
+  stroke: color-mix(in srgb, currentColor 40%, transparent);
+  stroke-width: 1.5;
+}
+
+.workflow-line[data-selected="true"],
+.workflow-edge:hover .workflow-line,
+.workflow-edge:focus-visible .workflow-line {
+  stroke: var(--dt-primary);
+  stroke-width: 2;
+}
+
+.workflow-packet {
+  pointer-events: none;
+  opacity: 0;
+  fill: var(--dt-primary);
+}
+
+.workflow-table {
+  width: 100%;
+  font-size: 0.825rem;
+  text-align: left;
+}
+
+.workflow-table th,
+.workflow-table td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--dt-border);
+  vertical-align: top;
+}
+
+.workflow-table th {
+  color: var(--dt-muted-foreground);
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflow-packet {
+    display: none;
+  }
+}

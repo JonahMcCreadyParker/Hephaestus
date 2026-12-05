@@ -2953,6 +2953,40 @@ export interface PetScaleResult {
   ok: boolean
   scale: number
 }
+export interface WorkflowObservationParams {
+  profile?: string | null
+  recording?: boolean | null
+  after?: number
+}
+export interface WorkflowObservationResult {
+  recording: boolean
+  bots: WorkflowBot[]
+  events: WorkflowEvent[]
+  reviews: WorkflowReview[]
+}
+export interface WorkflowBot {
+  id: string
+  name: string
+  description: string
+}
+export interface WorkflowEvent {
+  seq: number
+  at: number
+  kind: string
+  source: string
+  target: string
+  session: string
+  label: string
+  status: string
+}
+export interface WorkflowReview {
+  id: number
+  task: string
+  title: string
+  reviewer: string
+  outcome: string
+  summary: string
+}
 /** ``text`` is normally a string; the relay / hosted paths may hand a structured (parts list) payload, and the busy path renders it. Truncation (rewind / edit / regenerate) needs explicit consent: ``confirm_truncate`` plus one durable target (``truncate_before_row_id`` preferred, ``truncate_before_message_id``, or the legacy ``truncate_before_user_ordinal``). */
 export interface PromptSubmitParams {
   session_id: string
@@ -6989,6 +7023,8 @@ export interface RpcMethods {
   'wake.status': { params: WakeStatusParams; result: WakeStatusResult }
   /** Stop this surface's listener; persist also writes wake_word.enabled: false. */
   'wake.stop': { params: WakeStopParams; result: WakeStopResult }
+  /** Read or enable the local Agent Workflow metadata journal. */
+  'workflow.observation': { params: WorkflowObservationParams; result: WorkflowObservationResult }
 }
 export type RpcMethod = keyof RpcMethods
 export const RPC_METHODS = [
@@ -7260,7 +7296,8 @@ export const RPC_METHODS = [
   'wake.resume',
   'wake.start',
   'wake.status',
-  'wake.stop'
+  'wake.stop',
+  'workflow.observation'
 ] as const satisfies readonly RpcMethod[]
 
 // ── Canonical (hermes-gateway-v1) methods only the session authority serves ──

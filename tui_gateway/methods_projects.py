@@ -95,6 +95,22 @@ def _(rid, params, pdb, conn) -> dict:
     return _ok(rid, {"paths": repositories(params["paths"])})
 
 
+@method("workflow.observation")
+@_registry.profile_scoped
+def _(rid, params: dict) -> dict:
+    from gateway.workflow_observation import set_recording, snapshot
+    from hermes_constants import get_default_hermes_root, get_hermes_home
+
+    home = get_hermes_home()
+    if home.resolve() != get_default_hermes_root(home=home).resolve():
+        return _err(rid, _E_PROJECTS, "Open Agent Workflow on the default profile.")
+    try:
+        if params.get("recording") is not None:
+            set_recording(home, params["recording"])
+        return _ok(rid, snapshot(home, params.get("after", 0)))
+    except (OSError, ValueError):
+        return _err(rid, _E_PROJECTS, "Could not read or update workflow recording.")
+
 @_projects_method("projects.git_history")
 def _(rid, params, pdb, conn) -> dict:
     from tui_gateway.git_timeline import history

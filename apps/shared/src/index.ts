@@ -215,3 +215,4 @@ export {
   type WebSocketAuthParam
 } from './websocket-url'
 export type { LocalModelStatus, LocalModelsResult } from './gateway-contract.generated'
+export type { WorkflowBot, WorkflowEvent, WorkflowObservationResult } from './gateway-contract.generated'

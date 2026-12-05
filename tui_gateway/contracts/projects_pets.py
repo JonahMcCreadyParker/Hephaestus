@@ -537,3 +537,44 @@ class PetScaleResult(Result):
 
 method("pet.scale", params=PetScaleParams, result=PetScaleResult,
        doc="Persist display.pet.scale (clamped to engine bounds) from the desktop slider.")
+
+class WorkflowObservationParams(ProfileParams):
+    recording: bool | None = None
+    after: int = Field(default=0, ge=0)
+
+
+class WorkflowBot(Result):
+    id: str
+    name: str
+    description: str
+
+
+class WorkflowEvent(Result):
+    seq: int
+    at: int
+    kind: str
+    source: str
+    target: str
+    session: str
+    label: str
+    status: str
+
+
+class WorkflowReview(Result):
+    id: int
+    task: str
+    title: str
+    reviewer: str
+    outcome: str
+    summary: str
+
+
+class WorkflowObservationResult(Result):
+    recording: bool
+    bots: list[WorkflowBot]
+    events: list[WorkflowEvent]
+    reviews: list[WorkflowReview]
+
+
+method("workflow.observation", params=WorkflowObservationParams, result=WorkflowObservationResult,
+       doc="Read or enable the local Agent Workflow metadata journal.")
