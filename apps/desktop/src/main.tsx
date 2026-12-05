@@ -30,8 +30,6 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router'
 
 import App from './app'
-import { registerInstalledCapabilities } from './app/capabilities/installed'
-import { registerGitTimeline } from './app/git-timeline'
 import { registerLocalModels } from './app/local-models'
 import { registerPromptTemplates } from './app/prompt-templates'
 import { RootErrorBoundary } from './components/error-boundary'
@@ -48,9 +46,7 @@ import { installBrowserTabTitle } from './store/browser-tab-title'
 import { ThemeProvider } from './themes/context'
 
 registerPromptTemplates()
-registerGitTimeline()
 registerLocalModels()
-registerInstalledCapabilities()
 installClipboardShim()
 // Chromium serializes selection copies (Cmd+C, right-click Copy) with the
 // theme's computed colors inlined; without this guard a dark-theme selection
